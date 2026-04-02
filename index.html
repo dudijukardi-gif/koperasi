@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koperasi PRO - Olahraga Nusantara</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #112240;
+  --blue: #1a56db;
+  --blue2: #1e40af;
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --white: #f8fafc;
+  --gray: #94a3b8;
+  --gray2: #64748b;
+  --border: rgba(255,255,255,0.08);
+  --card: rgba(255,255,255,0.04);
+  --card2: rgba(255,255,255,0.07);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--navy); color:var(--white); min-height:100vh; overflow-x:hidden; }
+
+/* NOISE TEXTURE */
+body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+
+/* LOGIN */
+.login-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; position:relative; }
+.login-wrap::after { content:''; position:absolute; width:600px; height:600px; background:radial-gradient(circle, rgba(26,86,219,0.15) 0%, transparent 70%); top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.login-box { background:var(--navy2); border:1px solid var(--border); border-radius:24px; padding:48px 40px; width:100%; max-width:400px; position:relative; z-index:1; box-shadow:0 25px 60px rgba(0,0,0,0.5); }
+.login-logo { text-align:center; margin-bottom:32px; }
+.login-logo .icon { width:64px; height:64px; background:linear-gradient(135deg,var(--blue),var(--cyan)); border-radius:18px; display:inline-flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:16px; box-shadow:0 8px 24px rgba(26,86,219,0.4); }
+.login-logo h1 { font-size:22px; font-weight:800; margin-bottom:4px; }
+.login-logo p { font-size:13px; color:var(--gray); }
+.form-group { margin-bottom:16px; }
+.form-group label { font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:8px; }
+.form-group input { width:100%; background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:12px; padding:13px 16px; color:var(--white); font-family:inherit; font-size:14px; transition:all 0.2s; }
+.form-group input:focus { outline:none; border-color:var(--blue); background:rgba(26,86,219,0.1); }
+.btn-login { width:100%; background:linear-gradient(135deg,var(--blue),var(--blue2)); border:none; border-radius:12px; padding:14px; color:white; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; transition:all 0.2s; box-shadow:0 4px 20px rgba(26,86,219,0.4); }
+.btn-login:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(26,86,219,0.5); }
+.login-hint { text-align:center; margin-top:16px; font-size:12px; color:var(--gray2); }
+.login-hint span { color:var(--cyan); font-family:'DM Mono',monospace; }
+
+/* APP */
+#app { display:none; min-height:100vh; }
+
+/* SIDEBAR */
+.layout { display:flex; min-height:100vh; }
+.sidebar { width:240px; background:var(--navy2); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; transition:transform 0.3s; }
+.sidebar-brand { padding:24px 20px; border-bottom:1px solid var(--border); }
+.sidebar-brand .brand-icon { width:40px; height:40px; background:linear-gradient(135deg,var(--blue),var(--cyan)); border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:10px; }
+.sidebar-brand h2 { font-size:14px; font-weight:800; line-height:1.3; }
+.sidebar-brand p { font-size:11px; color:var(--gray); margin-top:2px; }
+.sidebar-nav { flex:1; padding:16px 12px; overflow-y:auto; }
+.nav-label { font-size:10px; font-weight:700; color:var(--gray2); text-transform:uppercase; letter-spacing:1.5px; padding:8px 8px 4px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:13px; font-weight:500; color:var(--gray); transition:all 0.15s; margin-bottom:2px; border:none; background:transparent; width:100%; text-align:left; }
+.nav-item:hover { background:var(--card2); color:var(--white); }
+.nav-item.active { background:linear-gradient(135deg,rgba(26,86,219,0.3),rgba(6,182,212,0.15)); color:var(--white); border:1px solid rgba(26,86,219,0.3); }
+.nav-item .nav-icon { font-size:16px; width:20px; text-align:center; }
+.sidebar-footer { padding:16px 12px; border-top:1px solid var(--border); }
+.btn-logout { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:13px; font-weight:500; color:#ef4444; transition:all 0.15s; border:none; background:transparent; width:100%; }
+.btn-logout:hover { background:rgba(239,68,68,0.1); }
+
+/* MAIN */
+.main { margin-left:240px; flex:1; padding:32px; min-height:100vh; }
+
+/* TOPBAR */
+.topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+.topbar h1 { font-size:24px; font-weight:800; }
+.topbar .date { font-size:12px; color:var(--gray); background:var(--card); padding:6px 14px; border-radius:20px; border:1px solid var(--border); font-family:'DM Mono',monospace; }
+
+/* PAGES */
+.page { display:none; animation:fadeIn 0.3s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* STATS */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; position:relative; overflow:hidden; transition:all 0.2s; }
+.stat-card:hover { border-color:rgba(26,86,219,0.3); transform:translateY(-2px); }
+.stat-card::before { content:''; position:absolute; top:-30px; right:-30px; width:100px; height:100px; border-radius:50%; opacity:0.08; }
+.stat-card.blue::before { background:var(--blue); }
+.stat-card.green::before { background:var(--green); }
+.stat-card.red::before { background:var(--red); }
+.stat-card.yellow::before { background:var(--yellow); }
+.stat-icon { font-size:22px; margin-bottom:12px; }
+.stat-label { font-size:11px; color:var(--gray); font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.stat-value { font-size:22px; font-weight:800; font-family:'DM Mono',monospace; }
+.stat-value.blue { color:var(--cyan); }
+.stat-value.green { color:var(--green); }
+.stat-value.red { color:var(--red); }
+.stat-value.yellow { color:var(--yellow); }
+
+/* CARD */
+.card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; }
+.card-title { font-size:15px; font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.card-title .dot { width:8px; height:8px; border-radius:50%; background:var(--blue); }
+
+/* FORM */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.form-row.triple { grid-template-columns:1fr 1fr 1fr; }
+.input-group { display:flex; flex-direction:column; gap:6px; }
+.input-group label { font-size:11px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:1px; }
+.input-group input, .input-group select { background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--white); font-family:inherit; font-size:13px; transition:all 0.2s; }
+.input-group input:focus, .input-group select:focus { outline:none; border-color:var(--blue); background:rgba(26,86,219,0.1); }
+.input-group select option { background:var(--navy2); }
+.btn { padding:10px 20px; border-radius:10px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-primary { background:linear-gradient(135deg,var(--blue),var(--blue2)); color:white; box-shadow:0 4px 14px rgba(26,86,219,0.3); }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,86,219,0.4); }
+.btn-danger { background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3); }
+.btn-danger:hover { background:rgba(239,68,68,0.25); }
+.btn-success { background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.3); }
+.btn-success:hover { background:rgba(16,185,129,0.25); }
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+thead th { font-size:11px; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:1px; padding:10px 14px; border-bottom:1px solid var(--border); text-align:left; }
+tbody td { padding:12px 14px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.04); }
+tbody tr:hover td { background:var(--card2); }
+tbody tr:last-child td { border-bottom:none; }
+.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.badge-green { background:rgba(16,185,129,0.15); color:var(--green); }
+.badge-red { background:rgba(239,68,68,0.15); color:#ef4444; }
+.badge-yellow { background:rgba(245,158,11,0.15); color:var(--yellow); }
+.badge-blue { background:rgba(26,86,219,0.15); color:#60a5fa; }
+.no-data { text-align:center; padding:40px; color:var(--gray); font-size:13px; }
+.no-data .icon { font-size:32px; margin-bottom:8px; }
+
+/* LAPORAN */
+.laporan-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+.laporan-item { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+.laporan-item h4 { font-size:12px; color:var(--gray); font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+.laporan-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.laporan-row:last-child { border-bottom:none; }
+.laporan-row .val { font-family:'DM Mono',monospace; font-weight:600; }
+.laporan-total { background:linear-gradient(135deg,rgba(26,86,219,0.2),rgba(6,182,212,0.1)); border:1px solid rgba(26,86,219,0.3); border-radius:16px; padding:20px; display:flex; justify-content:space-between; align-items:center; }
+.laporan-total h3 { font-size:14px; color:var(--gray); }
+.laporan-total .total-val { font-size:28px; font-weight:800; font-family:'DM Mono',monospace; color:var(--cyan); }
+
+/* ANGSURAN */
+.angsuran-info { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:14px 16px; margin-bottom:16px; font-size:13px; color:var(--yellow); }
+
+/* MOBILE */
+.hamburger { display:none; position:fixed; top:16px; left:16px; z-index:200; background:var(--navy2); border:1px solid var(--border); border-radius:10px; padding:8px 10px; cursor:pointer; font-size:18px; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main { margin-left:0; padding:20px 16px; padding-top:64px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .form-row { grid-template-columns:1fr; }
+  .form-row.triple { grid-template-columns:1fr; }
+  .laporan-grid { grid-template-columns:1fr; }
+  .hamburger { display:block; }
+  .overlay.show { display:block; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🏆</div>
+      <h1>Koperasi PRO</h1>
+      <p>Olahraga Nusantara — Sistem Manajemen</p>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Masukkan password">
+    </div>
+    <button class="btn-login" onclick="login()">🔐 Masuk ke Sistem</button>
+    <p class="login-hint">Demo: <span>admin</span> / <span>123</span></p>
+  </div>
+</div>
+
+<!-- HAMBURGER -->
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- APP -->
+<div id="app">
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏆</div>
+      <h2>Koperasi PRO</h2>
+      <p>Olahraga Nusantara</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu Utama</div>
+      <button class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</button>
+      <button class="nav-item" onclick="showPage('anggota')"><span class="nav-icon">👥</span> Anggota</button>
+      <div class="nav-label" style="margin-top:8px">Keuangan</div>
+      <button class="nav-item" onclick="showPage('simpanan')"><span class="nav-icon">💰</span> Simpanan</button>
+      <button class="nav-item" onclick="showPage('pinjaman')"><span class="nav-icon">📋</span> Pinjaman</button>
+      <button class="nav-item" onclick="showPage('angsuran')"><span class="nav-icon">💳</span> Angsuran</button>
+      <div class="nav-label" style="margin-top:8px">Laporan</div>
+      <button class="nav-item" onclick="showPage('laporan')"><span class="nav-icon">📈</span> Laporan Keuangan</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">🚪 Keluar</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="date" id="currentDate"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Anggota</div>
+          <div class="stat-value blue" id="statAnggota">0</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">Total Simpanan</div>
+          <div class="stat-value green" id="statSimpanan">Rp 0</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Total Pinjaman</div>
+          <div class="stat-value red" id="statPinjaman">Rp 0</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon">🏦</div>
+          <div class="stat-label">Saldo Kas</div>
+          <div class="stat-value yellow" id="statKas">Rp 0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Transaksi Terbaru</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Nama</th><th>Jumlah</th></tr></thead>
+            <tbody id="recentTrans"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANGGOTA -->
+    <div class="page" id="page-anggota">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Tambah Anggota Baru</div>
+        <div class="form-row triple">
+          <div class="input-group"><label>Nama Lengkap</label><input id="namaAnggota" placeholder="Nama lengkap"></div>
+          <div class="input-group"><label>No. HP</label><input id="hpAnggota" placeholder="08xx-xxxx-xxxx"></div>
+          <div class="input-group"><label>Alamat</label><input id="alamatAnggota" placeholder="Alamat lengkap"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addAnggota()">➕ Tambah Anggota</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Daftar Anggota</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nama</th><th>No. HP</th><th>Alamat</th><th>Tgl Daftar</th><th>Aksi</th></tr></thead>
+            <tbody id="listAnggota"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPANAN -->
+    <div class="page" id="page-simpanan">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Catat Simpanan</div>
+        <div class="form-row triple">
+          <div class="input-group"><label>Nama Anggota</label><select id="namaSimpanan"><option value="">-- Pilih Anggota --</option></select></div>
+          <div class="input-group"><label>Jenis Simpanan</label>
+            <select id="jenisSimpanan">
+              <option value="Wajib">Simpanan Wajib</option>
+              <option value="Sukarela">Simpanan Sukarela</option>
+              <option value="Pokok">Simpanan Pokok</option>
+            </select>
+          </div>
+          <div class="input-group"><label>Jumlah (Rp)</label><input id="jumlahSimpanan" type="number" placeholder="0"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addSimpanan()">💾 Simpan</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Riwayat Simpanan</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+            <tbody id="listSimpanan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PINJAMAN -->
+    <div class="page" id="page-pinjaman">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Ajukan Pinjaman</div>
+        <div class="form-row">
+          <div class="input-group"><label>Nama Anggota</label><select id="namaPinjam"><option value="">-- Pilih Anggota --</option></select></div>
+          <div class="input-group"><label>Jumlah Pinjaman (Rp)</label><input id="jumlahPinjam" type="number" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="input-group"><label>Bunga (% / bulan)</label><input id="bungaPinjam" type="number" placeholder="2" value="2"></div>
+          <div class="input-group"><label>Tenor (bulan)</label><input id="tenorPinjam" type="number" placeholder="12" value="12"></div>
+        </div>
+        <div class="angsuran-info" id="infoAngsuran">⚡ Isi jumlah, bunga, dan tenor untuk melihat estimasi angsuran</div>
+        <button class="btn btn-primary" onclick="addPinjaman()">📋 Ajukan Pinjaman</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Daftar Pinjaman</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Nama</th><th>Pinjaman</th><th>Bunga</th><th>Tenor</th><th>Angsuran/bln</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="listPinjaman"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANGSURAN -->
+    <div class="page" id="page-angsuran">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Bayar Angsuran</div>
+        <div class="form-row">
+          <div class="input-group"><label>Pilih Pinjaman</label><select id="pilihPinjaman"><option value="">-- Pilih Pinjaman Aktif --</option></select></div>
+          <div class="input-group"><label>Jumlah Bayar (Rp)</label><input id="jumlahAngsuran" type="number" placeholder="0"></div>
+        </div>
+        <button class="btn btn-success" onclick="bayarAngsuran()">✅ Bayar Angsuran</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Riwayat Angsuran</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Peminjam</th><th>Jumlah Bayar</th></tr></thead>
+            <tbody id="listAngsuran"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAPORAN -->
+    <div class="page" id="page-laporan">
+      <div class="laporan-grid">
+        <div class="laporan-item">
+          <h4>💰 Rekap Simpanan</h4>
+          <div class="laporan-row"><span>Simpanan Pokok</span><span class="val green" id="recPokok">Rp 0</span></div>
+          <div class="laporan-row"><span>Simpanan Wajib</span><span class="val green" id="recWajib">Rp 0</span></div>
+          <div class="laporan-row"><span>Simpanan Sukarela</span><span class="val green" id="recSukarela">Rp 0</span></div>
+        </div>
+        <div class="laporan-item">
+          <h4>📋 Rekap Pinjaman</h4>
+          <div class="laporan-row"><span>Total Dipinjam</span><span class="val red" id="recTotalPinjam">Rp 0</span></div>
+          <div class="laporan-row"><span>Total Angsuran Masuk</span><span class="val green" id="recAngsuranMasuk">Rp 0</span></div>
+          <div class="laporan-row"><span>Sisa Piutang</span><span class="val yellow" id="recSisaPiutang">Rp 0</span></div>
+        </div>
+      </div>
+      <div class="laporan-total">
+        <div>
+          <h3>💼 Saldo Kas Bersih</h3>
+          <p style="font-size:12px;color:var(--gray);margin-top:4px">Total Simpanan − Pinjaman Aktif</p>
+        </div>
+        <div class="total-val" id="recKasBersih">Rp 0</div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <div class="card-title"><span class="dot"></span> Data Anggota per Simpanan</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nama</th><th>Total Simpanan</th><th>Total Pinjaman</th><th>Sisa Pinjaman</th></tr></thead>
+            <tbody id="laporanAnggota"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<script>
+// ===== DATA =====
+let db = JSON.parse(localStorage.getItem('koperasi_pro')) || {
+  anggota: [], simpanan: [], pinjaman: [], angsuran: [], idCounter: 1
+};
+function save() { localStorage.setItem('koperasi_pro', JSON.stringify(db)); }
+function fmt(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function today() { return new Date().toLocaleDateString('id-ID', {day:'2-digit',month:'short',year:'numeric'}); }
+
+// ===== AUTH =====
+function login() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (u === 'admin' && p === '123') {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('hamburger').style.display = '';
+    renderAll();
+  } else {
+    alert('Username atau password salah!');
+  }
+}
+function logout() {
+  if(confirm('Yakin ingin keluar?')) location.reload();
+}
+document.getElementById('loginUser').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+
+// ===== SIDEBAR =====
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ===== NAVIGATION =====
+const pageTitles = { dashboard:'Dashboard', anggota:'Manajemen Anggota', simpanan:'Simpanan', pinjaman:'Pinjaman', angsuran:'Pembayaran Angsuran', laporan:'Laporan Keuangan' };
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { if(n.textContent.toLowerCase().includes(pageTitles[id].split(' ')[0].toLowerCase())) n.classList.add('active'); });
+  document.getElementById('pageTitle').textContent = pageTitles[id];
+  if(id === 'simpanan' || id === 'pinjaman') updateSelects();
+  if(id === 'angsuran') updateAngsuranSelect();
+  if(id === 'laporan') renderLaporan();
+  closeSidebar();
+}
+
+// ===== DATE =====
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// ===== ANGGOTA =====
+function addAnggota() {
+  const nama = document.getElementById('namaAnggota').value.trim();
+  const hp = document.getElementById('hpAnggota').value.trim();
+  const alamat = document.getElementById('alamatAnggota').value.trim();
+  if (!nama) { alert('Nama wajib diisi!'); return; }
+  db.anggota.push({ id: 'A' + String(db.idCounter++).padStart(3,'0'), nama, hp, alamat, tgl: today() });
+  save();
+  document.getElementById('namaAnggota').value = '';
+  document.getElementById('hpAnggota').value = '';
+  document.getElementById('alamatAnggota').value = '';
+  renderAnggota();
+}
+function hapusAnggota(id) {
+  if(confirm('Hapus anggota ini?')) { db.anggota = db.anggota.filter(a => a.id !== id); save(); renderAnggota(); }
+}
+function renderAnggota() {
+  const tbody = document.getElementById('listAnggota');
+  if (!db.anggota.length) { tbody.innerHTML = '<tr><td colspan="6" class="no-data"><div class="icon">👥</div>Belum ada anggota</td></tr>'; return; }
+  tbody.innerHTML = db.anggota.map(a => `
+    <tr>
+      <td><span class="badge badge-blue">${a.id}</span></td>
+      <td><b>${a.nama}</b></td>
+      <td>${a.hp || '-'}</td>
+      <td>${a.alamat || '-'}</td>
+      <td>${a.tgl}</td>
+      <td><button class="btn btn-danger" style="padding:5px 12px;font-size:11px" onclick="hapusAnggota('${a.id}')">Hapus</button></td>
+    </tr>`).join('');
+}
+
+// ===== SIMPANAN =====
+function updateSelects() {
+  const opts = db.anggota.map(a => `<option value="${a.nama}">${a.nama}</option>`).join('');
+  const els = ['namaSimpanan','namaPinjam'];
+  els.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = '<option value="">-- Pilih Anggota --</option>' + opts;
+  });
+}
+function addSimpanan() {
+  const nama = document.getElementById('namaSimpanan').value;
+  const jenis = document.getElementById('jenisSimpanan').value;
+  const jumlah = +document.getElementById('jumlahSimpanan').value;
+  if (!nama || !jumlah) { alert('Lengkapi semua field!'); return; }
+  db.simpanan.push({ id: 'S' + String(db.idCounter++).padStart(3,'0'), nama, jenis, jumlah, tgl: today() });
+  save();
+  document.getElementById('jumlahSimpanan').value = '';
+  renderSimpanan();
+  renderDashboard();
+}
+function hapusSimpanan(id) {
+  if(confirm('Hapus data simpanan ini?')) { db.simpanan = db.simpanan.filter(s => s.id !== id); save(); renderSimpanan(); renderDashboard(); }
+}
+function renderSimpanan() {
+  const tbody = document.getElementById('listSimpanan');
+  if (!db.simpanan.length) { tbody.innerHTML = '<tr><td colspan="5" class="no-data"><div class="icon">💰</div>Belum ada data simpanan</td></tr>'; return; }
+  tbody.innerHTML = db.simpanan.map(s => `
+    <tr>
+      <td>${s.tgl}</td>
+      <td>${s.nama}</td>
+      <td><span class="badge badge-green">${s.jenis}</span></td>
+      <td style="font-family:'DM Mono',monospace">${fmt(s.jumlah)}</td>
+      <td><button class="btn btn-danger" style="padding:5px 12px;font-size:11px" onclick="hapusSimpanan('${s.id}')">Hapus</button></td>
+    </tr>`).join('');
+}
+
+// ===== PINJAMAN =====
+document.getElementById('jumlahPinjam').addEventListener('input', hitungAngsuran);
+document.getElementById('bungaPinjam').addEventListener('input', hitungAngsuran);
+document.getElementById('tenorPinjam').addEventListener('input', hitungAngsuran);
+function hitungAngsuran() {
+  const jml = +document.getElementById('jumlahPinjam').value;
+  const bunga = +document.getElementById('bungaPinjam').value / 100;
+  const tenor = +document.getElementById('tenorPinjam').value;
+  if (jml && tenor) {
+    const angsuran = jml / tenor + (jml * bunga);
+    document.getElementById('infoAngsuran').textContent = `💡 Estimasi angsuran per bulan: ${fmt(Math.round(angsuran))} (Pokok ${fmt(Math.round(jml/tenor))} + Bunga ${fmt(Math.round(jml*bunga))})`;
+  }
+}
+function addPinjaman() {
+  const nama = document.getElementById('namaPinjam').value;
+  const jumlah = +document.getElementById('jumlahPinjam').value;
+  const bunga = +document.getElementById('bungaPinjam').value;
+  const tenor = +document.getElementById('tenorPinjam').value;
+  if (!nama || !jumlah) { alert('Lengkapi semua field!'); return; }
+  const angsuran = Math.round(jumlah / tenor + (jumlah * bunga / 100));
+  db.pinjaman.push({ id: 'P' + String(db.idCounter++).padStart(3,'0'), nama, jumlah, bunga, tenor, angsuran, terbayar: 0, status: 'Aktif', tgl: today() });
+  save();
+  document.getElementById('jumlahPinjam').value = '';
+  document.getElementById('infoAngsuran').textContent = '⚡ Isi jumlah, bunga, dan tenor untuk melihat estimasi angsuran';
+  renderPinjaman();
+  renderDashboard();
+}
+function hapusPinjaman(id) {
+  if(confirm('Hapus data pinjaman ini?')) { db.pinjaman = db.pinjaman.filter(p => p.id !== id); save(); renderPinjaman(); renderDashboard(); }
+}
+function renderPinjaman() {
+  const tbody = document.getElementById('listPinjaman');
+  if (!db.pinjaman.length) { tbody.innerHTML = '<tr><td colspan="8" class="no-data"><div class="icon">📋</div>Belum ada data pinjaman</td></tr>'; return; }
+  tbody.innerHTML = db.pinjaman.map(p => `
+    <tr>
+      <td>${p.tgl}</td>
+      <td>${p.nama}</td>
+      <td style="font-family:'DM Mono',monospace">${fmt(p.jumlah)}</td>
+      <td>${p.bunga}%</td>
+      <td>${p.tenor} bln</td>
+      <td style="font-family:'DM Mono',monospace">${fmt(p.angsuran)}</td>
+      <td><span class="badge ${p.status==='Lunas'?'badge-green':'badge-yellow'}">${p.status}</span></td>
+      <td><button class="btn btn-danger" style="padding:5px 12px;font-size:11px" onclick="hapusPinjaman('${p.id}')">Hapus</button></td>
+    </tr>`).join('');
+}
+
+// ===== ANGSURAN =====
+function updateAngsuranSelect() {
+  const aktif = db.pinjaman.filter(p => p.status === 'Aktif');
+  const el = document.getElementById('pilihPinjaman');
+  el.innerHTML = '<option value="">-- Pilih Pinjaman Aktif --</option>' + aktif.map(p => `<option value="${p.id}">${p.nama} — ${fmt(p.jumlah)} (sisa: ${fmt(p.jumlah - p.terbayar)})</option>`).join('');
+}
+function bayarAngsuran() {
+  const pid = document.getElementById('pilihPinjaman').value;
+  const bayar = +document.getElementById('jumlahAngsuran').value;
+  if (!pid || !bayar) { alert('Pilih pinjaman dan masukkan jumlah!'); return; }
+  const p = db.pinjaman.find(x => x.id === pid);
+  p.terbayar += bayar;
+  if (p.terbayar >= p.jumlah) { p.terbayar = p.jumlah; p.status = 'Lunas'; }
+  db.angsuran.push({ tgl: today(), nama: p.nama, jumlah: bayar, pinjamanId: pid });
+  save();
+  document.getElementById('jumlahAngsuran').value = '';
+  updateAngsuranSelect();
+  renderAngsuran();
+  renderDashboard();
+  alert(`✅ Angsuran ${fmt(bayar)} berhasil dicatat!${p.status==='Lunas'?' 🎉 Pinjaman LUNAS!':''}`);
+}
+function renderAngsuran() {
+  const tbody = document.getElementById('listAngsuran');
+  if (!db.angsuran.length) { tbody.innerHTML = '<tr><td colspan="3" class="no-data"><div class="icon">💳</div>Belum ada riwayat angsuran</td></tr>'; return; }
+  tbody.innerHTML = [...db.angsuran].reverse().map(a => `
+    <tr>
+      <td>${a.tgl}</td>
+      <td>${a.nama}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--green)">${fmt(a.jumlah)}</td>
+    </tr>`).join('');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const totalSimpanan = db.simpanan.reduce((a,b) => a + b.jumlah, 0);
+  const totalPinjaman = db.pinjaman.reduce((a,b) => a + b.jumlah, 0);
+  const totalAngsuran = db.angsuran.reduce((a,b) => a + b.jumlah, 0);
+  const kas = totalSimpanan - (totalPinjaman - totalAngsuran);
+  document.getElementById('statAnggota').textContent = db.anggota.length;
+  document.getElementById('statSimpanan').textContent = fmt(totalSimpanan);
+  document.getElementById('statPinjaman').textContent = fmt(totalPinjaman);
+  document.getElementById('statKas').textContent = fmt(kas);
+
+  // Recent transactions
+  const allTrans = [
+    ...db.simpanan.map(s => ({tgl:s.tgl, jenis:'Simpanan', nama:s.nama, jumlah:s.jumlah, type:'green'})),
+    ...db.pinjaman.map(p => ({tgl:p.tgl, jenis:'Pinjaman', nama:p.nama, jumlah:p.jumlah, type:'red'})),
+    ...db.angsuran.map(a => ({tgl:a.tgl, jenis:'Angsuran', nama:a.nama, jumlah:a.jumlah, type:'blue'}))
+  ].slice(-8).reverse();
+
+  const tbody = document.getElementById('recentTrans');
+  if (!allTrans.length) { tbody.innerHTML = '<tr><td colspan="4" class="no-data">Belum ada transaksi</td></tr>'; return; }
+  tbody.innerHTML = allTrans.map(t => `
+    <tr>
+      <td>${t.tgl}</td>
+      <td><span class="badge badge-${t.type}">${t.jenis}</span></td>
+      <td>${t.nama}</td>
+      <td style="font-family:'DM Mono',monospace">${fmt(t.jumlah)}</td>
+    </tr>`).join('');
+}
+
+// ===== LAPORAN =====
+function renderLaporan() {
+  const pokok = db.simpanan.filter(s=>s.jenis==='Pokok').reduce((a,b)=>a+b.jumlah,0);
+  const wajib = db.simpanan.filter(s=>s.jenis==='Wajib').reduce((a,b)=>a+b.jumlah,0);
+  const sukarela = db.simpanan.filter(s=>s.jenis==='Sukarela').reduce((a,b)=>a+b.jumlah,0);
+  const totalPinjam = db.pinjaman.reduce((a,b)=>a+b.jumlah,0);
+  const totalAngsuran = db.angsuran.reduce((a,b)=>a+b.jumlah,0);
+  const sisaPiutang = totalPinjam - totalAngsuran;
+  const kas = (pokok+wajib+sukarela) - sisaPiutang;
+
+  document.getElementById('recPokok').textContent = fmt(pokok);
+  document.getElementById('recWajib').textContent = fmt(wajib);
+  document.getElementById('recSukarela').textContent = fmt(sukarela);
+  document.getElementById('recTotalPinjam').textContent = fmt(totalPinjam);
+  document.getElementById('recAngsuranMasuk').textContent = fmt(totalAngsuran);
+  document.getElementById('recSisaPiutang').textContent = fmt(sisaPiutang);
+  document.getElementById('recKasBersih').textContent = fmt(kas);
+
+  const tbody = document.getElementById('laporanAnggota');
+  if (!db.anggota.length) { tbody.innerHTML = '<tr><td colspan="4" class="no-data">Belum ada data</td></tr>'; return; }
+  tbody.innerHTML = db.anggota.map(a => {
+    const totSimpan = db.simpanan.filter(s=>s.nama===a.nama).reduce((x,y)=>x+y.jumlah,0);
+    const totPinjam = db.pinjaman.filter(p=>p.nama===a.nama).reduce((x,y)=>x+y.jumlah,0);
+    const totAngsuran = db.angsuran.filter(ag=>ag.nama===a.nama).reduce((x,y)=>x+y.jumlah,0);
+    const sisa = totPinjam - totAngsuran;
+    return `<tr>
+      <td><b>${a.nama}</b></td>
+      <td style="font-family:'DM Mono',monospace;color:var(--green)">${fmt(totSimpan)}</td>
+      <td style="font-family:'DM Mono',monospace;color:#ef4444">${fmt(totPinjam)}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--yellow)">${fmt(sisa)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== INIT =====
+function renderAll() {
+  renderDashboard();
+  renderAnggota();
+  renderSimpanan();
+  renderPinjaman();
+  renderAngsuran();
+}
+</script>
+</body>
+</html>
